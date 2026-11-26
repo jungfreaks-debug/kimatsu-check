@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>期末チェックカード</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="期末チェック">
+<meta name="theme-color" content="#2b59c3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: やさしく、はっきり。中学生が毎日5分さわる道具
+   IDEA: リングでとじた暗記カード（単語カード）の束
+   PICTURE: 教科ごとの色のカードの束。チェック中はカード1枚が画面の主役
+   COLOUR and TYPE: 白い紙と濃い墨、教科ごとの色。M PLUS Rounded 1c + Zen Kaku Gothic New
+   LAYOUT: iPadは2〜3列、iPhoneは1列。答えボタンは親指の届く下側 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#14161b);--paper:light-dark(#ffffff,#1f232b);--ink:light-dark(#1d1f24,#eef0f4);--sub:light-dark(#5d6270,#a7adbb);--line:light-dark(#e3e0d8,#333845);--ok:#1f9d6b;--mid:#e0a100;--ng:#d6453d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.num{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #4a7dff;outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(26px,4vw,40px)}
+.today{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--sub)}
+.pill b{color:var(--ink);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.deck{position:relative;text-align:left;border:0;background:none;padding:0 0 10px 0}
+.deck .card{position:relative;background:var(--paper);border-radius:18px;padding:22px 20px 18px 64px;min-height:168px;box-shadow:0 1px 0 var(--line),0 8px 20px -14px rgba(0,0,0,.35);border-left:12px solid var(--c)}
+.deck::before,.deck::after{content:"";position:absolute;left:10px;right:10px;height:100%;border-radius:18px;background:var(--c);opacity:.22;bottom:0;z-index:-1}
+.deck::after{left:20px;right:20px;opacity:.12;bottom:-6px}
+.ring{position:absolute;left:18px;top:22px;width:26px;height:26px;border-radius:50%;border:4px solid var(--c);background:var(--bg)}
+.deck h2{font-size:24px;margin-bottom:6px}
+.deck .due{font-size:15px;color:var(--sub)}
+.deck .due b{color:var(--c);font-size:22px;font-family:"M PLUS Rounded 1c"}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px;display:flex}
+.bar i{display:block;height:100%}
+.legend{font-size:13px;color:var(--sub);margin-top:6px}
+.how{margin-top:26px;background:var(--paper);border-radius:16px;padding:18px 20px;border:1px solid var(--line);font-size:15px;color:var(--sub)}
+.how b{color:var(--ink)}
+.status{font-size:13px;color:var(--sub);margin-top:14px}
+/* subject view */
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{border:1px solid var(--line);background:var(--paper);border-radius:12px;min-width:48px;height:48px;font-size:22px}
+.head h2{font-size:clamp(22px,3.4vw,32px);flex:1}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;height:50px;border-radius:12px;border:2px solid var(--c);background:var(--paper);font-weight:700;font-size:17px}
+.tab[aria-selected=true]{background:var(--c);color:#fff}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.note{background:var(--paper);border-radius:16px;padding:18px 18px 14px;border-top:8px solid var(--c)}
+.note h3{font-size:19px;margin-bottom:8px}
+.note ul{margin:0;padding-left:1.2em}
+.note li{margin:4px 0}
+.start{display:grid;gap:12px;max-width:560px;margin:10px auto}
+.big{min-height:60px;border-radius:14px;border:0;background:var(--c);color:#fff;font-weight:700;font-size:19px;padding:10px 16px}
+.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.empty{text-align:center;color:var(--sub);padding:18px}
+/* study card */
+.study{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}
+.flash{position:relative;background:var(--paper);border-radius:22px;padding:34px 24px 26px 24px;min-height:min(46vh,420px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);border-top:14px solid var(--c)}
+.flash .ring{left:50%;top:-24px;transform:translateX(-50%)}
+.tag{font-size:13px;color:var(--sub);margin-bottom:10px}
+.q{font-size:clamp(22px,4.2vw,34px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.a{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line);width:100%;font-size:clamp(20px,3.8vw,30px);color:var(--c);font-weight:700;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--sub);margin-top:16px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade button{min-height:72px;border-radius:16px;border:0;color:#fff;font-size:28px;font-weight:800;font-family:"M PLUS Rounded 1c"}
+.grade small{display:block;font-size:12px;font-weight:500;font-family:"Zen Kaku Gothic New"}
+.g-ok{background:var(--ok)}.g-mid{background:var(--mid)}.g-ng{background:var(--ng)}
+.done{text-align:center;background:var(--paper);border-radius:22px;padding:32px 22px}
+.done .num{font-size:52px;color:var(--c)}
+.tally{display:flex;justify-content:center;gap:18px;margin:12px 0 18px;font-size:18px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:var(--paper);border-radius:18px;padding:22px;max-width:420px;width:100%}
+.sheet .row{display:flex;gap:10px;margin-top:16px}
+.sheet .row button{flex:1;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--paper)}
+.sheet .row .danger{background:var(--ng);color:#fff;border:0}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;padding:10px 0;min-height:44px}
+@media (min-width:900px) and (orientation:landscape){
+  .study{max-width:980px;display:grid;grid-template-columns:1fr 220px;align-items:stretch}
+  .study .prog{grid-column:1/-1}
+  .grade{grid-template-columns:1fr;align-content:end}
+  .grade button{min-height:96px}
+}
+@media (max-width:600px){
+  .wrap{padding-top:12px}
+  .deck .card{min-height:0;padding:18px 16px 14px 56px}
+  .ring{left:14px}
+  .flash{padding:30px 16px 20px;min-height:42vh}
+  .grade button{min-height:64px}
+}
+@media (prefers-reduced-motion:no-preference){.flash{animation:flip .28s ease-out}@keyframes flip{from{transform:translateY(10px) rotate(-1deg);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div><h3 id="sheetT">記録をリセット</h3><p id="sheetB" style="color:var(--sub)"></p><div class="row"><button id="sheetNo">やめる</button><button id="sheetYes" class="danger">リセット</button></div></div></div>
+
+<div class="sheet" id="io" role="dialog" aria-modal="true"><div><h3 id="ioT"></h3><p id="ioB" style="color:var(--sub);font-size:15px"></p>
+<textarea id="ioText" rows="5" style="width:100%;font:14px/1.4 monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea>
+<p id="ioMsg" style="font-size:14px;min-height:1.4em;margin:8px 0 0"></p>
+<div class="row"><button id="ioClose">とじる</button><button id="ioGo" class="danger" style="background:#2b59c3"></button></div></div></div>
+<script>
+{
+/* ===== データ =====
+   問題は各教科の配列の「最後に」追加すること（番号で記録しているため）。 */
+const SUBJECTS = [
+ {id:"en", name:"英語", c:"#2b59c3",
+  notes:[
+   ["現在進行形（今〜している）",["形は be動詞＋動詞のing。be動詞を忘れない","watch→watching、write→writing（eを取る）","sit→sitting、run→running（最後の字を重ねる）、lie→lying","want / like / know / belong は進行形にしない"]],
+   ["三単現のs（ふだん〜する）",["主語が he / she / 名前1人で、ふだんのこと→動詞にs","wash→washes、watch→watches、go→goes","study→studies、have→has","every day は「ふだん」、now は「今」→進行形"]],
+   ["疑問文と答え方",["be動詞・canは主語の前へ：Is Emi reading…? / Can you swim…?","一般動詞は Does＋原形：Does Ken run…?","答えは代名詞で：Yes, she is. / No, I can't."]],
+   ["疑問詞の疑問文",["たずねる部分を疑問詞にして先頭へ、残りは疑問文の形","Where is Ken playing soccer?","主語をたずねる Who は語順そのまま：Who is talking?","what は w・h・a・t（Waht にしない）"]],
+   ["命令文",["動詞の原形で始める：Wash your hands.","形容詞は Be：Be quiet.","Don't＋原形：Don't be late.","Let's＋原形 → Yes, let's. / No, let's not."]],
+   ["決まり文句",["How do I get to 〜? / Go straight.","It's on your right.（at ではなく on）","電話：Speaking. / You have the wrong number."]]
+  ],
+  items:[
+   ["「今〜している」の文の形は？","be動詞（am / is / are）＋動詞のing"],["watch の ing形","watching"],["write の ing形","writing（eを取る）"],["sit の ing形","sitting（tを重ねる）"],["run の ing形","running"],["swim の ing形","swimming"],["lie の ing形","lying"],["make の ing形","making"],["進行形にしない動詞を3つ","want / like / know（belong も）"],
+   ["三単現のsを付けるのはどんなとき？","主語が he / she / 名前1人などで、ふだんのことを言うとき"],["want（主語 John）","wants"],["watch（主語 He）","watches"],["study（主語 She）","studies"],["have（主語 Ken）","has"],["go（主語 Tom）","goes"],["wash（主語 He）","washes"],
+   ["Emi is reading a book. を疑問文に","Is Emi reading a book?"],["You can swim fast. を疑問文に","Can you swim fast?"],["Ken runs every day. を疑問文に","Does Ken run every day?"],["Can you skate? に Yes で答える","Yes, I can."],["Is your mother listening to music? に No で答える","No, she isn't."],
+   ["Ken is playing soccer in the park.（in the park をたずねる文）","Where is Ken playing soccer?"],["Tom is watching TV now.（TV をたずねる文）","What is Tom watching now?"],["Taro is talking loudly.（Taro をたずねる文）","Who is talking loudly?"],["They can swim.（何ができるかをたずねる文）","What can they do?"],
+   ["You are quiet. を命令文に","Be quiet."],["学校に遅れてはいけません。","Don't be late for school."],["手を洗いなさい。","Wash your hands."],["一緒に歌を歌いましょう。","Let's sing songs together."],["Let's 〜. に No で答える","No, let's not."],
+   ["公園へはどうやって行けばいいですか。","How do I get to the park?"],["この通りをまっすぐ行ってください。","Go straight along this street."],["（電話で）私です。","Speaking."],["間違い電話です。","You have the wrong number."],["右側にあります。","It's on your right."],
+   ["何（疑問詞）","what"],["だれ","who"],["どこ","where"],["どうやって","how"],["いつ","when"],
+   ["観光客","tourist"],["週末","weekend"],["伝言","message"],["軽食","snack"],["天気","weather"],["規則","rule"],["間違った","wrong"],["番号","number"],["美術館、博物館","museum"],["まっすぐに","straight"],["静かな","quiet"],["違い","difference"],["笑い","laughter"],["薬","medicine"],["世界中（3語）","around the world"],["笑いは最高の薬です。","Laughter is the best medicine."],["AとBの違いは何ですか。","What is the difference between A and B?"]
+  ]},
+ {id:"su", name:"数学（数量）", c:"#e4572e",
+  notes:[
+   ["点数になる書き方",["途中式を書かないと点にならない","当てはめで答えを探すのは採点されない","「〇〇を x とすると」から書き始める"]],
+   ["等式の変形",["求める文字だけ左に残し、他は移項（符号が変わる）","係数で両辺を割る","3x＋4y＝5 → y＝(5−3x)/4"]],
+   ["1次方程式",["小数→10倍・100倍、分数→分母の最小公倍数倍（すべての項に）","比例式は 外側の積＝内側の積","−7(2x−3) ＝ −14x＋21"]],
+   ["連立方程式",["y＝〜 があれば代入法：「②を①に代入して」","加減法：「①×2−②×3 より」を必ず書く","A＝B＝C は A＝C と B＝C に分ける","最後は「よって x＝○, y＝○（答）」"]],
+   ["文章題の式",["5%減→0.95x、12%増→1.12y","道のり＝速さ×時間","トンネルに完全に入っている間＝トンネル−列車","2けたの数＝10x＋y、入れかえ＝10y＋x"]]
+  ],
+  items:[
+   ["3x＋4y＝5 を y について解く","y＝(5−3x)/4"],["S＝h(a＋b)/2 を a について解く","a＝2S/h − b"],["x を y で割ると商が8、余りが5。x を y の式で","x＝8y＋5"],["上の式を y について解く","y＝(x−5)/8"],
+   ["移項すると符号は？","変わる（＋と−が入れかわる）"],["小数の方程式で最初にすること","両辺を10倍・100倍して整数にする（すべての項に）"],["分数の方程式で最初にすること","分母の最小公倍数を両辺にかける（右辺にも）"],["比例式 a : b ＝ c : d の解き方","外側どうしの積＝内側どうしの積 → ad＝bc"],["−7(2x−3) のかっこをはずす","−14x＋21"],
+   ["0.4x＋1.72＝−0.68","x＝−6"],["5＋4x＝7x＋11","x＝−2"],["(x＋3) : (3x−1)＝11 : 3","x＝2/3"],["(6x＋2)/7 − (2x−3)/5＝1","x＝1/4"],["3x−7＝5x＋9","x＝−8"],
+   ["連立で y＝〜 の式があるときのやり方","代入法（「②を①に代入して」と書く）"],["加減法で最初に書く1行の例","①×2−②×3 より"],["連立方程式の答えの書き方","よって x＝○, y＝○（答）"],["3x−2y＝−20、y＝−4x−1","x＝−2, y＝7"],["8x−3y＝−3、6x−2y＝−1","x＝3/2, y＝5"],["2x＋3y＝1、3x−2y＝8","x＝2, y＝−1"],["A＝B＝C の形の解き方","A＝C と B＝C の2つの式に分ける"],["文字が3つの連立方程式の解き方","1つの文字を消して、文字2つの連立方程式にする"],
+   ["文章題で最初に書く1行","「〇〇を x とすると」"],["x人の5%","0.05x人"],["x人が5%減ると","0.95x人"],["道のり＝","速さ × 時間"],["列車が橋を渡り始めてから渡り終わるまでに進む道のり","橋の長さ＋列車の長さ"],["列車全体がトンネルに完全に入っている間に進む道のり","トンネルの長さ−列車の長さ"],["十の位 x、一の位 y の2けたの数","10x＋y"],["十の位と一の位を入れかえた数","10y＋x"],["「解なし」と書くときの注意","先に実際に答えを求めてから、問題に合わない理由を書く"]
+  ]},
+ {id:"zu", name:"数学（図形）", c:"#d98a00",
+  notes:[
+   ["立体の用語",["平面だけで囲まれた立体＝多面体","真上から見た図＝平面図、正面＝立面図","正多面体は5種類。面が合同な正多角形で、各頂点に集まる面の数が同じ"]],
+   ["おうぎ形",["弧＝2πr×a/360、面積＝πr²×a/360","弧が分かれば 面積＝1/2×弧×半径","中心角＝360×弧÷円周"]],
+   ["球",["体積 4/3πr³（身の上に心配あるので参上）","表面積 4πr²（心配ある事情）"]],
+   ["円錐",["側面の中心角＝360×r÷母線","側面積＝π×母線×r","転がす問題：底面の円周×回転数＝母線を半径とする円の円周"]],
+   ["多角形と角",["内角の和＝180×(n−2)、外角の和はいつも360°","正n角形の内角＝180−360÷n","1つの内角は必ず180°未満","三角形の外角＝となり合わない2つの内角の和"]],
+   ["空間",["平面が1つに決まる：一直線上にない3点／直線と点／交わる2直線／平行な2直線","2直線は 交わる・平行・ねじれの位置","正誤問題は立方体で反例を探す"]]
+  ],
+  items:[
+   ["平面だけで囲まれた立体","多面体"],["平面図形を直線のまわりに1回転させてできる立体","回転体"],["真上から見た図","平面図"],["正面から見た図","立面図"],["正多面体は何種類？","5種類"],["正多面体の2つの条件","すべての面が合同な正多角形／どの頂点にも同じ数の面が集まる"],["正四面体の 面・辺・頂点","4・6・4"],["正六面体の 面・辺・頂点","6・12・8"],["正八面体の 面・辺・頂点","8・12・6"],["正十二面体の 面・辺・頂点","12・30・20（面は正五角形）"],["正二十面体の 面・辺・頂点","20・30・12"],["円錐を回転の軸を含む平面で切った切り口","二等辺三角形"],
+   ["おうぎ形の弧の長さ","2πr × a/360"],["おうぎ形の面積（中心角を使う）","πr² × a/360"],["おうぎ形の面積（弧を使う）","1/2 × 弧 × 半径"],["半径2cm・弧5cm のおうぎ形の面積","5cm²"],["半径10cm・弧5πcm のおうぎ形の中心角","90°"],
+   ["球の体積（語呂合わせも）","4/3πr³（身の上に心配あるので参上）"],["球の表面積（語呂合わせも）","4πr²（心配ある事情）"],["半径2cmの球の体積","32/3π cm³"],["半径3cmの球の表面積","36π cm²"],
+   ["円錐の側面のおうぎ形の中心角","360 × 底面の半径 ÷ 母線"],["円錐の側面積","π × 母線 × 底面の半径"],["底面の半径4cm・母線9cmの円錐の側面の中心角","160°"],["底面の半径3cmの円錐を転がしたら5回転で戻った。母線は？","15cm"],
+   ["n角形の内角の和","180 × (n−2)"],["多角形の外角の和","いつも360°"],["正n角形の1つの外角","360 ÷ n"],["正十六角形の1つの内角","157.5°"],["正多角形の1つの内角は必ず何度より小さい？","180°"],["星形五角形の先端5つの角の和","180°"],["三角形の外角は？","となり合わない2つの内角の和"],["平行線で等しくなる2種類の角","同位角・錯角"],
+   ["平面がただ1つに決まる条件（4つ）","一直線上にない3点／直線とその上にない点／交わる2直線／平行な2直線"],["2直線の位置関係（3つ）","交わる・平行・ねじれの位置"],["1つの平面に垂直な2直線は平行？","○ つねに平行"],["1つの直線に垂直な2直線は平行？","× 平行とは限らない（立方体の1つの頂点に集まる辺）"],["立方体の切り口にならない形","七角形以上（面が6つだから）"]
+  ]},
+ {id:"r1", name:"理科Ⅰ（化学）", c:"#1b8f86",
+  notes:[
+   ["物質の分け方",["混合物：いくつかの物質が混ざったもの（塩酸、空気）","純物質→単体（O₂、Fe）と化合物（H₂O、CO₂）"]],
+   ["分離の方法",["ろ過・蒸留・再結晶・昇華法・抽出・ペーパークロマトグラフィー","不純物を除いて純度を上げる＝精製"]],
+   ["濃度と溶解度",["濃度＝溶質÷（溶質＋溶媒）×100。分母は水だけではない","蒸発させても溶質の量は変わらない","溶解度は「水100gのセット」を先に書く"]],
+   ["化学反応式",["一番複雑な化学式の係数を1とおく","Oは最後に合わせ、分数なら全体を倍に","2H₂O₂→2H₂O＋O₂、2H₂＋O₂→2H₂O、Zn＋2HCl→ZnCl₂＋H₂"]],
+   ["酸素と水素",["酸素：過酸化水素水＋二酸化マンガン（触媒）、助燃性","水素：亜鉛＋塩酸、可燃性、音を立てて燃える","どちらも水上置換。最初の気体は空気が多いので捨てる","水素：酸素＝2：1で反応"]]
+  ],
+  items:[
+   ["1種類の物質だけでできているもの","純物質"],["いくつかの物質が混ざったもの","混合物"],["1種類の元素だけでできた純物質","単体"],["2種類以上の元素でできた純物質","化合物"],["塩酸は純物質？混合物？","混合物（塩化水素の水溶液）"],["蒸留水の分類","化合物（H₂O）"],
+   ["沸点のちがいで液体を分ける方法","蒸留"],["ろ紙でこして固体を分ける方法","ろ過"],["温度による溶けやすさのちがいで結晶を取り出す方法","再結晶"],["固体が直接気体になる性質で取り出す方法","昇華法"],["溶媒に溶けやすい成分を溶かし出す方法","抽出"],["紙の上を移動する速さのちがいで成分を分ける方法","ペーパークロマトグラフィー"],["不純物を取り除いて純度を高めること","精製"],
+   ["溶けている物質","溶質"],["溶かしている液体","溶媒"],["水100gに溶ける限界の量","溶解度"],["濃度（%）の式","溶質 ÷（溶質＋溶媒）× 100"],["水120gに食塩を溶かして25%にするには、食塩は何g？","40g"],["水を蒸発させても変わらないもの","溶けている溶質の量"],["硝酸カリウムの結晶の形","針状"],
+   ["粒子の組み合わせが変わり、別の物質になる変化","化学変化"],["物質が酸素と結びつく変化","酸化"],["熱と光を出す激しい酸化","燃焼"],
+   ["水の化学式","H₂O"],["酸素の化学式","O₂"],["水素の化学式","H₂"],["二酸化炭素の化学式","CO₂"],["塩化ナトリウムの化学式","NaCl"],["塩化水素の化学式","HCl"],["過酸化水素の化学式","H₂O₂"],["二酸化マンガンの化学式","MnO₂"],["硝酸カリウムの化学式","KNO₃"],["硫酸銅の化学式","CuSO₄"],["アンモニアの化学式","NH₃"],["塩化亜鉛の化学式","ZnCl₂"],
+   ["係数合わせで最初にすること","一番複雑な化学式の係数を1とおく"],["H₂ ＋ O₂ → H₂O の係数","2H₂ ＋ O₂ → 2H₂O"],["Fe ＋ O₂ → Fe₃O₄ の係数","3Fe ＋ 2O₂ → Fe₃O₄"],["過酸化水素の分解の反応式","2H₂O₂ → 2H₂O ＋ O₂"],["亜鉛と塩酸の反応式","Zn ＋ 2HCl → ZnCl₂ ＋ H₂"],["C₃H₆ ＋ O₂ → CO₂ ＋ H₂O の係数","2C₃H₆ ＋ 9O₂ → 6CO₂ ＋ 6H₂O"],
+   ["過酸化水素水に二酸化マンガンを加えると出る気体","酸素"],["このときの二酸化マンガンのはたらき","触媒"],["亜鉛に塩酸を加えると出る気体","水素"],["物を燃やすはたらき（酸素）","助燃性"],["自分が燃える性質（水素）","可燃性"],["酸素や水素の集め方","水上置換"],["最初に出てくる気体を捨てる理由","器具の中の空気が多く混じっているから"],["水素と酸素がちょうど反応する体積の比","水素：酸素＝2：1"]
+  ]},
+ {id:"r2", name:"理科2（生物）", c:"#2f8a3e",
+  notes:[
+   ["目",["角膜→瞳孔→水晶体→網膜→視神経→脳","虹彩：光の量を調節。明るい所で瞳孔は小さく","像は上下左右が逆。盲斑は視神経の出口で見えない","瞳孔の反応の中枢は中脳"]],
+   ["耳",["鼓膜→耳小骨（増幅）→うずまき管（聴細胞）→聴神経→脳","高い所では鼓膜が中耳側から外耳側へ押される"]],
+   ["神経と反射",["中枢神経＝脳と脊髄、末しょう神経＝感覚神経と運動神経","反射：皮膚→感覚神経→脊髄→運動神経→筋肉（脳を通らないので速い）","神経細胞：細胞体・軸索。つなぎ目はシナプス（神経伝達物質）"]],
+   ["脳の役割",["大脳：考える　小脳：バランス","間脳：体温・水分　中脳：瞳孔","延髄：呼吸・心臓　脊髄：反射"]],
+   ["骨と筋肉",["関節で曲がり、筋肉は腱で骨につく","うでを曲げると内側が縮み外側はゆるむ","骨格を動かすのは横紋筋"]],
+   ["漢字で書く",["網膜・虹彩・瞳孔・鼓膜・脊髄・軸索","角膜・水晶体・耳小骨・聴細胞・腱"]]
+  ],
+  items:[
+   ["目に入る光の量を調節する部分","虹彩"],["光の入り口（ひとみ）","瞳孔"],["レンズのはたらきをする部分","水晶体"],["像がうつる膜","網膜"],["目の一番前の透明な膜","角膜"],["網膜の信号を脳へ伝える神経","視神経"],["視神経が出ていく所で、像が見えない部分","盲斑"],["網膜にうつる像の向き","上下も左右も逆"],["明るい所で瞳孔はどうなる？","小さくなる"],["瞳孔の大きさを変える反応の中枢","中脳"],["遠くを見るとき水晶体はどうなる？","薄くなる"],
+   ["音の振動を最初に受け取る膜","鼓膜"],["鼓膜の振動を大きくして伝える小さな骨","耳小骨"],["リンパ液で満たされ、音を受け取る部分","うずまき管"],["音の刺激を受け取る細胞","聴細胞"],["聴細胞の信号を脳へ伝える神経","聴神経"],["エレベーターで上がると、鼓膜はどちらへ押される？","中耳側から外耳側へ"],
+   ["脳と脊髄をまとめて","中枢神経"],["感覚神経と運動神経をまとめて","末しょう神経"],["刺激を中枢へ伝える神経","感覚神経"],["命令を筋肉へ伝える神経","運動神経"],["意識と関係なく起こる反応","反射"],["反射の道すじ","皮膚→感覚神経→脊髄→運動神経→筋肉"],["反射が速い理由","脳を通らず、脊髄から命令が出るから"],["熱いものから手を引っこめる反射","屈筋反射"],["神経細胞の核がある部分","細胞体"],["細胞体から長く伸びる繊維","軸索"],["神経細胞どうしのつなぎ目","シナプス"],["シナプスで信号を運ぶ物質","神経伝達物質"],["信号が神経細胞を伝わること","伝導"],
+   ["考える・記憶する脳の部分","大脳"],["体のバランスをとる脳の部分","小脳"],["体温や水分量を調節する脳の部分","間脳"],["呼吸や心臓の動きを調節する部分","延髄"],["反射の中枢","脊髄"],
+   ["骨と骨のつなぎ目で曲がる部分","関節"],["筋肉を骨につなぐ丈夫なつくり","腱"],["骨格を動かす、しま模様の筋肉","横紋筋"],["うでを曲げるとき、内側の筋肉は？","縮む（外側はゆるむ）"],["胸の骨","ろっ骨"],["腰の骨","骨盤"],["頭の骨","頭骨"],["グラフを説明する文の型","「横軸が〇〇ほど、縦軸は〇〇」"]
+  ]},
+ {id:"hi", name:"歴史", c:"#8e4a6e",
+  notes:[
+   ["飛鳥時代",["603 冠位十二階・604 十七条の憲法（聖徳太子・蘇我馬子）","限界：蘇我氏は冠位の外で、大王と並ぶまま","645 乙巳の変→大化の改新（公地公民）"]],
+   ["白村江から壬申の乱",["663 白村江の戦い→九州に水城・大野城、防人","672 壬申の乱→天武天皇。持統天皇が藤原京（694）"]],
+   ["律令のしくみ（701 大宝律令）",["中央：太政官（政治）と神祇官（祭り）、八省","地方：国・郡・里、国司と郡司、七道と駅","6年ごとの戸籍、6歳以上に口分田（班田収授法）","租・調・庸、衛士（1年）・防人（3年）"]],
+   ["奈良時代",["710 平城京、708 和同開珎","743 墾田永年私財法→荘園が広がる","聖武天皇：国分寺・東大寺の大仏"]],
+   ["平安時代",["794 平安京（桓武天皇）","摂関政治：藤原道長・頼通（平等院鳳凰堂）","1086 院政（白河上皇）","1156 保元・1159 平治→平清盛が太政大臣、日宋貿易","1185 壇ノ浦の戦い"]],
+   ["記述の型",["「だれが・どうなっていたから」で書く","指定の語は必ず入れる"]]
+  ],
+  items:[
+   ["冠位十二階・十七条の憲法を定めた人","聖徳太子（と蘇我馬子）"],["冠位十二階のねらい","家柄でなく能力で役人を選ぶ"],["冠位十二階の限界","蘇我氏は対象外で、大王と並ぶ存在のままだった"],["小野妹子を送った使い","遣隋使"],["645年、蘇我氏を倒した事件","乙巳の変"],["乙巳の変の中心人物2人","中大兄皇子・中臣鎌足"],["土地と人をすべて国が支配するしくみ","公地公民"],["663年、唐・新羅に敗れた戦い","白村江の戦い"],["白村江の戦いの後、九州に築いた守り","水城・大野城"],["672年、天智天皇のあとつぎ争い","壬申の乱"],["壬申の乱に勝って即位した天皇","天武天皇"],["694年、日本初の本格的な都","藤原京"],["701年に定めた法","大宝律令"],["大宝律令の制定に関わった藤原氏","藤原不比等"],
+   ["政治を行う中央の役所","太政官"],["祭りを司る役所","神祇官"],["太政官のふだんの最高職","左大臣"],["太政官の下にある8つの役所","八省"],["律令の地方の区分","国・郡・里"],["国に都から送られた役人","国司"],["都から地方へ伸びる道と地方の区分","七道"],["道に置かれた乗り換え用の施設","駅"],["戸籍は何年ごとにつくる？","6年ごと"],["6歳以上に与えられた田","口分田"],["口分田を与え、死後に返させる法","班田収授法"],["稲の収穫の約3%を納める税","租"],["地方の特産物を納める税","調"],["労役の代わりに布を納める税","庸"],["1年間、都を警備する兵役","衛士"],["3年間、九州北部を警備する兵役","防人"],["良民男子の口分田","2段（720歩）"],["良民女子の口分田","男子の3分の2（480歩）"],
+   ["710年の都","平城京"],["708年につくられた貨幣","和同開珎"],["743年、開墾した土地の永久私有を認めた法","墾田永年私財法"],["貴族や寺社の私有地","荘園"],["国分寺・東大寺の大仏をつくった天皇","聖武天皇"],
+   ["794年に平安京へ都を移した天皇","桓武天皇"],["娘を天皇のきさきにし、摂政・関白として行う政治","摂関政治"],["摂関政治の最盛期の2人","藤原道長・頼通"],["藤原頼通が宇治に建てた建物","平等院鳳凰堂"],["1086年、上皇が行った政治","院政（白河上皇）"],["935年、関東で起きた反乱","平将門の乱"],["939年、瀬戸内海で起きた反乱","藤原純友の乱"],["奥州藤原氏が平泉に建てた建物","中尊寺金色堂"],["1156年・1159年の争い","保元の乱・平治の乱"],["武士で初めて太政大臣になった人","平清盛"],["平清盛が進めた中国との貿易","日宋貿易"],["1185年、平氏が滅んだ戦い","壇ノ浦の戦い"],["「この世をば…」の歌の作者","藤原道長"],["律令の地方区分を「道」と呼ぶ理由","都から伸びる道に沿って国々をまとめ、命令を伝えたから"]
+  ]},
+ {id:"ek", name:"英検5級 単語", c:"#4b3fa8", newPer:15,
+  notes:[
+   ["覚え方",["英語を見て意味を言う（書く）","言えなかったら音声を聞いて発音してから、もう一度","まとまり（曜日、家族、学校…）で覚える"]],
+   ["よく出る熟語",["get up / go to bed / look at / listen to","be from / at home / after school / a lot of"]],
+   ["会話表現",["How are you? / Nice to meet you.","Here you are. / You're welcome.","Excuse me. / I'm sorry. / See you."]]
+  ],
+  raw:"Sunday|日曜日;Monday|月曜日;Tuesday|火曜日;Wednesday|水曜日;Thursday|木曜日;Friday|金曜日;Saturday|土曜日;week|週;weekend|週末;day|日、1日;today|今日;tomorrow|明日;yesterday|昨日;morning|朝、午前;afternoon|午後;January|1月;February|2月;March|3月;April|4月;May|5月;June|6月;July|7月;August|8月;September|9月;October|10月;November|11月;December|12月;spring|春;summer|夏;winter|冬;fall|秋;evening|夕方、晩;night|夜;time|時間、時刻;hour|1時間;minute|分;o'clock|〜時（ちょうど）;half|半分;year|年;month|（暦の）月;birthday|誕生日;now|今;early|早く、早い;late|遅く、遅れた;first|1番目の、最初に;eleven|11;twelve|12;thirteen|13;fifteen|15;twenty|20;thirty|30;forty|40;fifty|50;hundred|100;second|2番目の;third|3番目の;number|数、番号;many|（数が）たくさんの;much|（量が）たくさんの;every|毎〜、すべての;family|家族;father|父;mother|母;brother|兄、弟;sister|姉、妹;grandfather|祖父;grandmother|祖母;uncle|おじ;aunt|おば;baby|赤ちゃん;boy|男の子;girl|女の子;man|男の人;woman|女の人;friend|友だち;teacher|先生;student|生徒、学生;doctor|医者;nurse|看護師;farmer|農家の人;player|選手;singer|歌手;people|人々;child|子ども;children|子どもたち;name|名前;classmate|同級生;member|一員、メンバー;fan|ファン;pilot|パイロット;school|学校;class|授業、クラス;classroom|教室;math|数学;science|理科;English|英語;music|音楽;history|歴史;homework|宿題;test|テスト;library|図書館;gym|体育館;lunch|昼食;desk|机;notebook|ノート;pen|ペン;pencil|鉛筆;eraser|消しゴム;ruler|定規;book|本;dictionary|辞書;bag|かばん;chair|いす;blackboard|黒板;computer|コンピューター;club|クラブ、部活;team|チーム;question|質問;answer|答え、答える;word|単語、言葉;breakfast|朝食;dinner|夕食;food|食べ物;bread|パン;rice|米、ごはん;egg|卵;fish|魚;meat|肉;apple|りんご;banana|バナナ;orange|オレンジ;cake|ケーキ;cookie|クッキー;sandwich|サンドイッチ;salad|サラダ;milk|牛乳;water|水;juice|ジュース;tea|お茶、紅茶;coffee|コーヒー;soup|スープ;pizza|ピザ;hamburger|ハンバーガー;chocolate|チョコレート;strawberry|いちご;lemon|レモン;tomato|トマト;potato|じゃがいも;vegetable|野菜;fruit|果物;sport|スポーツ;baseball|野球;soccer|サッカー;tennis|テニス;basketball|バスケットボール;volleyball|バレーボール;swimming|水泳;badminton|バドミントン;game|試合、ゲーム;guitar|ギター;piano|ピアノ;picture|絵、写真;movie|映画;camera|カメラ;hobby|趣味;house|家;home|家、家庭;room|部屋;kitchen|台所;park|公園;station|駅;hospital|病院;store|店;shop|店;restaurant|レストラン;museum|美術館、博物館;zoo|動物園;city|市、都市;town|町;country|国;bus|バス;train|電車;car|車;bike|自転車;plane|飛行機;street|通り;bridge|橋;river|川;mountain|山;sea|海;lake|湖;beach|浜辺;farm|農場;garden|庭;village|村;head|頭;hand|手;face|顔;eye|目;ear|耳;nose|鼻;mouth|口;hair|髪;cap|（つばのある）帽子;hat|（ふちのある）帽子;shirt|シャツ;shoes|くつ;T-shirt|Tシャツ;jacket|上着;umbrella|かさ;animal|動物;dog|犬;cat|ねこ;bird|鳥;rabbit|うさぎ;horse|馬;lion|ライオン;bear|くま;panda|パンダ;flower|花;tree|木;sky|空;sun|太陽;rain|雨;snow|雪;go|行く;come|来る;play|（スポーツを）する、演奏する、遊ぶ;watch|（じっと）見る;study|勉強する;like|好きだ;have|持っている、食べる;make|作る;cook|料理する;eat|食べる;drink|飲む;read|読む;write|書く;speak|話す;listen|聞く;run|走る;swim|泳ぐ;walk|歩く;sing|歌う;dance|踊る;sleep|眠る;wash|洗う;clean|そうじする;open|開ける;close|閉める;help|手伝う、助ける;live|住む;use|使う;want|ほしい;know|知っている;see|見る、会う;look|見る、目を向ける;buy|買う;visit|訪れる;teach|教える;learn|学ぶ;sit|すわる;stand|立つ;start|始める;stop|止める、やめる;get|手に入れる、着く;take|取る、持っていく;call|電話する、呼ぶ;need|必要とする;enjoy|楽しむ;big|大きい;small|小さい;long|長い;short|短い;tall|背が高い;new|新しい;old|古い、年をとった;young|若い;good|よい;nice|すてきな;happy|幸せな;hungry|おなかがすいた;tired|疲れた;busy|忙しい;cold|寒い、冷たい;hot|暑い、熱い;warm|暖かい;cool|すずしい;fine|元気な、晴れた;sunny|晴れた;cloudy|くもりの;rainy|雨の;beautiful|美しい;cute|かわいい;easy|簡単な;difficult|難しい;interesting|おもしろい;fast|速く、速い;well|上手に;very|とても;get up|起きる;go to bed|寝る;go home|家に帰る;look at 〜|〜を見る;listen to 〜|〜を聞く;wait for 〜|〜を待つ;talk with 〜|〜と話す;be from 〜|〜の出身である;at home|家で;after school|放課後;every day|毎日;a lot of 〜|たくさんの〜;a little|少し;want to 〜|〜したい;take a picture|写真を撮る;How are you?|元気ですか。;Nice to meet you.|はじめまして。;Here you are.|はい、どうぞ。;You're welcome.|どういたしまして。;Excuse me.|すみません。;I'm sorry.|ごめんなさい。;See you.|またね。;That's right.|そのとおり。;Can I 〜?|〜してもいいですか。;Let's 〜.|〜しましょう。;whose|だれの;How many 〜?|いくつの〜;How much 〜?|いくら;How old 〜?|何歳;What time 〜?|何時"}
+];
+SUBJECTS.forEach(s=>{ if(s.raw){ s.items=s.raw.split(";").map(p=>{const [e,j]=p.split("|");return [e,j];}); } });
+
+/* ===== 記録 ===== */
+const DAY=86400000;
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime();};
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate();};
+let state={v:1,items:{},log:{}};
+let syncLabel="記録はこの端末のブラウザに保存されます";
+const LKEY="kimatsu-check-v1";
+try{const s=localStorage.getItem(LKEY); if(s) state=Object.assign(state,JSON.parse(s));}catch(e){}
+
+function save(){
+  try{localStorage.setItem(LKEY,JSON.stringify(state));syncLabel="記録はこの端末のブラウザに保存されます";}
+  catch(e){syncLabel="記録を保存できません（プライベートブラウズでは保存されません）";}
+}
+function merge(remote){
+  // どちらかで新しく記録した方を残す
+  if(!remote||!remote.items) return;
+  for(const [k,v] of Object.entries(remote.items)){
+    const mine=state.items[k];
+    if(!mine || (v.t||0)>(mine.t||0)) state.items[k]=v;
+  }
+  for(const [k,v] of Object.entries(remote.log||{})) state.log[k]=Math.max(state.log[k]||0,v);
+}
+
+/* ===== 復習の間隔 =====
+   × → 翌日、△ → 3日後、○ → 1週間後（○が続けば2週間後、3回続けば「覚えた」） */
+function grade(key,g){
+  const it=state.items[key]||{s:0,n:0};
+  const t=today();
+  if(g==="ng"){it.s=0;it.d=t+DAY;}
+  else if(g==="mid"){it.s=0;it.d=t+3*DAY;}
+  else {it.s=(it.s||0)+1; it.d=t+(it.s>=2?14:7)*DAY;}
+  it.g=g; it.n=(it.n||0)+1; it.t=Date.now();
+  state.items[key]=it;
+  const lk=String(t); state.log[lk]=(state.log[lk]||0)+1;
+  save();
+}
+const keyOf=(s,i)=>s.id+":"+i;
+function stats(s){
+  let learned=0,doing=0,due=0,fresh=0;const t=today();
+  s.items.forEach((_,i)=>{const it=state.items[keyOf(s,i)]; if(!it){fresh++;return;} if((it.s||0)>=3) learned++; else doing++; if(it.d<=t && (it.s||0)<3) due++;});
+  return {learned,doing,due,fresh,total:s.items.length};
+}
+
+/* ===== 画面 ===== */
+const app=document.getElementById("app");
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let view={name:"home"};
+let session=null;
+
+function home(){
+  const t=today();
+  const doneToday=state.log[String(t)]||0;
+  const totalDue=SUBJECTS.reduce((a,s)=>a+stats(s).due,0);
+  const days=Object.keys(state.log).length;
+  app.innerHTML=`
+  <div class="top"><h1>期末チェックカード</h1>
+   <div class="today"><span class="pill">今日やった <b>${doneToday}</b> 問</span><span class="pill">復習の日が来た <b>${totalDue}</b> 問</span><span class="pill">取り組んだ日 <b>${days}</b> 日</span></div></div>
+  <div class="grid">${SUBJECTS.map(s=>{const st=stats(s);const w=n=>(n/st.total*100).toFixed(1)+"%";
+   return `<button class="deck" style="--c:${s.c}" data-s="${s.id}"><div class="card"><span class="ring"></span>
+    <h2>${esc(s.name)}</h2>
+    <div class="due">今日の復習 <b>${st.due}</b> 問 ・ まだの問題 ${st.fresh} 問</div>
+    <div class="bar" aria-hidden="true"><i style="width:${w(st.learned)};background:${s.c}"></i><i style="width:${w(st.doing)};background:${s.c};opacity:.4"></i></div>
+    <div class="legend">覚えた ${st.learned} ／ 練習中 ${st.doing} ／ 全 ${st.total} 問</div></div></button>`;}).join("")}</div>
+  <div class="how"><b>使い方</b>：教科を選び、まず「おさらい」で要点を読む → 「チェック」で問題を見て<b>紙に答えを書く</b> → 答えを表示して自分で ○△× をつける。<br>
+  × は翌日、△ は3日後、○ は1週間後（○が続くと2週間後）にまた出てきます。○が3回続いた問題は「覚えた」になります。</div>
+  <div class="status" id="sync">${esc(syncLabel)}</div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap"><button class="link" id="exp">記録を書き出す</button><button class="link" id="imp">記録を読み込む</button><button class="link" id="reset">記録をリセット</button></div>`;
+  app.querySelectorAll(".deck").forEach(b=>b.onclick=()=>go({name:"subject",id:b.dataset.s,tab:"check"}));
+  document.getElementById("reset").onclick=askReset;
+  document.getElementById("exp").onclick=openExport;
+  document.getElementById("imp").onclick=openImport;
+}
+
+function subject(){
+  const s=SUBJECTS.find(x=>x.id===view.id); const st=stats(s);
+  const tab=view.tab||"check";
+  let body="";
+  if(tab==="notes"){
+    body=`<div class="notes">${s.notes.map(n=>`<div class="note"><h3>${esc(n[0])}</h3><ul>${n[1].map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  } else {
+    const per=s.newPer||10;
+    body=`<div class="start">
+      <button class="big" id="go1">今日の復習 ${st.due} 問 ＋ 新しい問題 ${Math.min(per,st.fresh)} 問</button>
+      ${st.due?`<button class="big ghost" id="go2">復習だけ（${st.due} 問）</button>`:""}
+      <button class="big ghost" id="go3">ぜんぶの問題からランダムに15問</button>
+      ${(!st.due&&!st.fresh)?`<div class="empty">今日の復習はありません。ランダム練習で確認しましょう。</div>`:""}
+     </div>`;
+  }
+  app.innerHTML=`<div style="--c:${s.c}">
+   <div class="head"><button class="back" id="back" aria-label="もどる">‹</button><h2>${esc(s.name)}</h2></div>
+   <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==="notes"}" data-t="notes">おさらい</button><button class="tab" role="tab" aria-selected="${tab==="check"}" data-t="check">チェック</button></div>
+   ${body}</div>`;
+  document.getElementById("back").onclick=()=>go({name:"home"});
+  app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go({name:"subject",id:s.id,tab:b.dataset.t}));
+  const t=today();
+  const dueIdx=s.items.map((_,i)=>i).filter(i=>{const it=state.items[keyOf(s,i)];return it&&it.d<=t&&(it.s||0)<3;});
+  const freshIdx=s.items.map((_,i)=>i).filter(i=>!state.items[keyOf(s,i)]);
+  const b1=document.getElementById("go1"); if(b1) b1.onclick=()=>startSession(s,[...shuffle(dueIdx),...freshIdx.slice(0,s.newPer||10)]);
+  const b2=document.getElementById("go2"); if(b2) b2.onclick=()=>startSession(s,shuffle(dueIdx));
+  const b3=document.getElementById("go3"); if(b3) b3.onclick=()=>startSession(s,shuffle(s.items.map((_,i)=>i)).slice(0,15));
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startSession(s,queue){
+  if(!queue.length){go({name:"subject",id:s.id,tab:"check"});return;}
+  session={s,queue,pos:0,graded:new Set(),tally:{ok:0,mid:0,ng:0},shown:false};
+  go({name:"study"});
+}
+function study(){
+  const {s,queue,pos}=session;
+  if(pos>=queue.length) return finish();
+  const i=queue[pos]; const [q,a]=s.items[i];
+  const it=state.items[keyOf(s,i)];
+  const tag=!it?"はじめての問題":(it.g==="ng"?"前回 ×":it.g==="mid"?"前回 △":"前回 ○");
+  app.innerHTML=`<div style="--c:${s.c}">
+   <div class="head"><button class="back" id="back" aria-label="やめる">‹</button><h2>${esc(s.name)}</h2></div>
+   <div class="study">
+    <div class="prog"><span>${pos+1} / ${queue.length}</span><span>○ ${session.tally.ok}　△ ${session.tally.mid}　× ${session.tally.ng}</span></div>
+    <div class="flash"><span class="ring"></span><div class="tag">${tag}</div><div class="q">${esc(q)}</div>
+     ${session.shown?`<div class="a">${esc(a)}</div>`:`<div class="hint">紙に答えを書いてから、下のボタンで答えを見よう</div>`}</div>
+    ${session.shown?`<div class="grade"><button class="g-ok" data-g="ok">○<small>書けた</small></button><button class="g-mid" data-g="mid">△<small>あやしい</small></button><button class="g-ng" data-g="ng">×<small>書けなかった</small></button></div>`
+     :`<button class="big" id="show" style="min-height:72px">答えを見る</button>`}
+   </div></div>`;
+  document.getElementById("back").onclick=()=>{session=null;go({name:"subject",id:s.id,tab:"check"});};
+  const sh=document.getElementById("show"); if(sh) sh.onclick=()=>{session.shown=true;render();};
+  app.querySelectorAll(".grade button").forEach(b=>b.onclick=()=>{
+    const g=b.dataset.g;
+    if(!session.graded.has(i)){grade(keyOf(s,i),g);session.graded.add(i);session.tally[g]++;}
+    if(g==="ng") session.queue.push(i); // × はこの回の最後にもう一度
+    session.pos++; session.shown=false; render();
+  });
+}
+function finish(){
+  const {s,tally}=session;
+  app.innerHTML=`<div style="--c:${s.c}"><div class="done">
+   <div class="num">おつかれさま！</div>
+   <div class="tally"><span style="color:var(--ok)">○ ${tally.ok}</span><span style="color:var(--mid)">△ ${tally.mid}</span><span style="color:var(--ng)">× ${tally.ng}</span></div>
+   <p style="color:var(--sub)">× の問題は明日、△ は3日後にまた出てきます。</p>
+   <div class="start"><button class="big" id="again">${esc(s.name)}にもどる</button><button class="big ghost" id="home">ホームへ</button></div></div></div>`;
+  session=null;
+  document.getElementById("again").onclick=()=>go({name:"subject",id:s.id,tab:"check"});
+  document.getElementById("home").onclick=()=>go({name:"home"});
+}
+function render(){ if(view.name==="home") home(); else if(view.name==="subject") subject(); else study(); window.scrollTo(0,0); }
+function go(v){view=v;render();}
+
+/* リセット */
+const sheet=document.getElementById("sheet");
+function askReset(){document.getElementById("sheetB").textContent="すべての教科の○△×の記録が消えます。元には戻せません。";sheet.classList.add("on");}
+document.getElementById("sheetNo").onclick=()=>sheet.classList.remove("on");
+document.getElementById("sheetYes").onclick=()=>{state={v:1,items:{},log:{}};save();sheet.classList.remove("on");render();};
+
+/* 記録の書き出し・読み込み（別の端末へ移す、親が確認する） */
+const io=document.getElementById("io"),ioText=document.getElementById("ioText"),ioMsg=document.getElementById("ioMsg"),ioGo=document.getElementById("ioGo");
+let ioMode="";
+function openExport(){ioMode="exp";document.getElementById("ioT").textContent="記録を書き出す";document.getElementById("ioB").textContent="下の文字をコピーして、別の端末の「記録を読み込む」に貼り付けると、記録を移せます。";ioText.value=btoa(unescape(encodeURIComponent(JSON.stringify(state))));ioText.readOnly=true;ioGo.textContent="コピー";ioMsg.textContent="";io.classList.add("on");}
+function openImport(){ioMode="imp";document.getElementById("ioT").textContent="記録を読み込む";document.getElementById("ioB").textContent="書き出した文字を貼り付けて「読み込む」を押すと、新しい方の記録で合わせます。";ioText.value="";ioText.readOnly=false;ioGo.textContent="読み込む";ioMsg.textContent="";io.classList.add("on");}
+document.getElementById("ioClose").onclick=()=>{io.classList.remove("on");render();};
+ioGo.onclick=async()=>{
+  if(ioMode==="exp"){
+    try{await navigator.clipboard.writeText(ioText.value);ioMsg.textContent="コピーしました。";}
+    catch(e){ioText.select();ioMsg.textContent="コピーできませんでした。文字を長押しして全選択→コピーしてください。";}
+  }else{
+    try{const r=JSON.parse(decodeURIComponent(escape(atob(ioText.value.trim()))));merge(r);save();ioMsg.textContent="読み込みました。";}
+    catch(e){ioMsg.textContent="読み込めませんでした。書き出した文字をそのまま貼り付けてください。";}
+  }
+};
+
+render();
+
+}
+</script>
+</body>
+</html>
